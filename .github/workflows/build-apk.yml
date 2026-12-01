@@ -1,0 +1,45 @@
+
+name: Build ANIME FULL APK
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: دریافت فایل‌ها
+        uses: actions/checkout@v4
+
+      - name: باز کردن فایل ZIP پروژه
+        run: |
+          mkdir -p /tmp/animefull
+          ZIP=$(find . -maxdepth 1 -iname '*.zip' | head -n 1)
+          unzip -q "$ZIP" -d /tmp/animefull
+          cp -a /tmp/animefull/ANIME_FULL/. .
+
+      - name: نصب جاوا
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: نصب Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: ساخت برنامه
+        run: gradle assembleDebug
+
+      - name: ذخیره فایل APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANIME-FULL-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          
